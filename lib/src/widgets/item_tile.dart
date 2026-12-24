@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_checklist/checklist.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_checklist/src/utils/extensions/color_extension.dart';
+import 'package:flutter_checklist/src/widgets/delayed_drag_start_listener.dart';
 
 /// Item tile widget.
 class ItemTile extends StatefulWidget {
@@ -11,7 +12,7 @@ class ItemTile extends StatefulWidget {
     required this.value,
     this.enabled = true,
     this.toggleable = false,
-    this.reorderable = false,
+    this.dragHandleIndex,
     this.checkedReadOnly = false,
     this.autofocus = false,
     this.keyboardType = TextInputType.text,
@@ -51,10 +52,10 @@ class ItemTile extends StatefulWidget {
   /// Defaults to `false`.
   final bool toggleable;
 
-  /// Whether this item shows its drag handle when it is not [enabled], so that it can be reordered.
+  /// The index of this item in the reorderable list if it is dragged from its drag handle, or `null` if it is not.
   ///
-  /// Defaults to `false`.
-  final bool reorderable;
+  /// When this item is [enabled], its drag handle is always shown, but the whole item is dragged by its parent.
+  final int? dragHandleIndex;
 
   /// Whether this item should be read only if checked.
   final bool checkedReadOnly;
@@ -144,6 +145,7 @@ class _ItemTileState extends State<ItemTile> {
 
   @override
   Widget build(BuildContext context) {
+    final dragHandleIndex = widget.dragHandleIndex;
     final bodyLarge = Theme.of(context).textTheme.bodyLarge;
     final subduedColor = bodyLarge?.color?.subdued;
     final bodyLargeLineThrough = bodyLarge?.copyWith(
@@ -207,8 +209,22 @@ class _ItemTileState extends State<ItemTile> {
                         icon: Icon(Icons.close),
                         onPressed: onRemove,
                       ),
-                    if (widget.enabled || widget.reorderable)
-                      Icon(Icons.drag_indicator)
+                    if (dragHandleIndex != null)
+                      DelayedDragStartListener(
+                        index: dragHandleIndex,
+                        // Enlarge the touch area around the icon, without moving it
+                        child: Container(
+                          color: Colors.transparent,
+                          padding: EdgeInsetsDirectional.only(
+                            start: 16,
+                            top: 12,
+                            bottom: 12,
+                          ),
+                          child: Icon(Icons.drag_indicator),
+                        ),
+                      )
+                    else if (widget.enabled)
+                      Icon(Icons.drag_indicator),
                   ],
                 ),
                 visualDensity: VisualDensity.compact,
