@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_checklist/checklist.dart';
 import 'package:flutter_checklist/l10n/checklist_localizations/checklist_localizations_en.g.dart';
@@ -22,6 +21,8 @@ class Checklist extends StatefulWidget {
   /// Set [toggleable] to allow toggling the lines when the checklist is disabled.
   ///
   /// Set [reorderable] to allow reordering the lines when the checklist is disabled.
+  ///
+  /// The lines are reordered by dragging their handle.
   ///
   /// Set [checkedReadOnly] to make checked lines read only.
   ///
@@ -268,32 +269,27 @@ class _ChecklistState extends State<Checklist> {
           : null,
       itemCount: keys.length,
       itemBuilder: (context, index) {
-        return _DelayedDragStartListener(
+        return ItemTile(
           key: keys[index],
-          index: index,
-          child: ItemTile(
-            key: keys[index],
-            value: values[index],
-            enabled: widget.enabled,
-            toggleable: widget.toggleable,
-            reorderable: widget.reorderable,
-            checkedReadOnly: widget.checkedReadOnly,
-            autofocus:
-                widget.enabled && widget.autofocusFirstLine && index == 0,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            draggedItemKeyNotifier: draggedItemKeyNotifier,
-            addedItemKeyNotifier: addedItemKeyNotifier,
-            onChanged: widget.enabled ? updateText : null,
-            onToggled: updateToggled,
-            onSubmitted: widget.enabled ? addItem : null,
-            onRemove: widget.enabled ? removeItem : null,
-            localizations: localizations,
-          ),
+          value: values[index],
+          enabled: widget.enabled,
+          toggleable: widget.toggleable,
+          dragHandleIndex: index,
+          checkedReadOnly: widget.checkedReadOnly,
+          autofocus: widget.enabled && widget.autofocusFirstLine && index == 0,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
+          draggedItemKeyNotifier: draggedItemKeyNotifier,
+          addedItemKeyNotifier: addedItemKeyNotifier,
+          onChanged: widget.enabled ? updateText : null,
+          onToggled: updateToggled,
+          onSubmitted: widget.enabled ? addItem : null,
+          onRemove: widget.enabled ? removeItem : null,
+          localizations: localizations,
         );
       },
-      // The whole item starts the drag after a short press, instead of the default handles
+      // The items have their own drag handle, instead of the default ones, so that a long press selects their text
       buildDefaultDragHandles: false,
       // A lower elevation than the default one (6) for the dragged item
       proxyDecorator: (child, index, animation) {
@@ -312,27 +308,6 @@ class _ChecklistState extends State<Checklist> {
       onReorderStart: onReorderStart,
       onReorderItem: onReorderItem,
       onReorderEnd: onReorderEnd,
-    );
-  }
-}
-
-/// Starts dragging an item after it is pressed for [_dragStartDelay].
-///
-/// Same as [ReorderableDelayedDragStartListener], with a shorter delay than the default long press.
-class _DelayedDragStartListener extends ReorderableDragStartListener {
-  const _DelayedDragStartListener({
-    super.key,
-    required super.child,
-    required super.index,
-  });
-
-  static const _dragStartDelay = Duration(milliseconds: 250);
-
-  @override
-  MultiDragGestureRecognizer createRecognizer() {
-    return DelayedMultiDragGestureRecognizer(
-      delay: _dragStartDelay,
-      debugOwner: this,
     );
   }
 }
