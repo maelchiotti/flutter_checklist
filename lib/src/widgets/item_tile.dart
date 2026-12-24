@@ -52,9 +52,9 @@ class ItemTile extends StatefulWidget {
   /// Defaults to `false`.
   final bool toggleable;
 
-  /// The index of this item in the reorderable list if it is dragged from its drag handle, or `null` if it is not.
+  /// The index of this item in the reorderable list, to drag it from its handle.
   ///
-  /// When this item is [enabled], its drag handle is always shown, but the whole item is dragged by its parent.
+  /// If `null`, this item cannot be reordered and has no drag handle.
   final int? dragHandleIndex;
 
   /// Whether this item should be read only if checked.
@@ -212,7 +212,7 @@ class _ItemTileState extends State<ItemTile> {
                     if (dragHandleIndex != null)
                       DelayedDragStartListener(
                         index: dragHandleIndex,
-                        // Enlarge the touch area around the icon, without moving it
+                        // Enlarge the touch area around the icon
                         child: Container(
                           color: Colors.transparent,
                           padding: EdgeInsetsDirectional.only(
@@ -222,9 +222,7 @@ class _ItemTileState extends State<ItemTile> {
                           ),
                           child: Icon(Icons.drag_indicator),
                         ),
-                      )
-                    else if (widget.enabled)
-                      Icon(Icons.drag_indicator),
+                      ),
                   ],
                 ),
                 visualDensity: VisualDensity.compact,

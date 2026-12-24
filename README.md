@@ -14,7 +14,7 @@ See the [installing instructions](https://pub.dev/packages/flutter_checklist/ins
 
 - Display a checklist
 - Toggle items and edit their text
-- Reorder items
+- Reorder items by dragging their handle
 - Add new items (either after the submitted one or at the end)
 - Remove items
 - Make the checklist read only
@@ -39,7 +39,7 @@ A checklist can be made read only by setting the `enabled` parameter to `false`,
 
 To still allow toggling the lines of a read only checklist, for example in a reading mode, also set the `toggleable` parameter to `true`: the lines can be checked and unchecked, but not edited, removed, added or reordered.
 
-To also allow reordering the lines of a read only checklist, set the `reorderable` parameter to `true`: the lines can be dragged to another position from their drag handle, but not edited, removed or added. It can be combined with `toggleable`.
+To also allow reordering the lines of a read only checklist, set the `reorderable` parameter to `true`: the lines can be dragged to another position, but not edited, removed or added. It can be combined with `toggleable`.
 
 ```dart
 // The list of five ChecklistLine to display with their text and whether they are toggled

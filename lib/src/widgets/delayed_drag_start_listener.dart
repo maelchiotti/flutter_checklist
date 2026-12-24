@@ -5,12 +5,11 @@ import 'package:flutter/material.dart';
 ///
 /// Same as [ReorderableDelayedDragStartListener], with a shorter delay than the default long press.
 class DelayedDragStartListener extends ReorderableDragStartListener {
-  /// Listener that drags the item at [index] when its [child] is pressed, unless it is not [enabled].
+  /// Listener that drags the item at [index] when its [child] is pressed.
   const DelayedDragStartListener({
     super.key,
     required super.child,
     required super.index,
-    super.enabled,
   });
 
   static const _dragStartDelay = Duration(milliseconds: 250);
