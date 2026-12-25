@@ -18,19 +18,22 @@ class NewItemButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(Icons.add),
-      title: Padding(
-        padding: EdgeInsetsDirectional.only(start: 8),
-        child: Text(
-          localizations.button_new_entry,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+    // Keep the keyboard on screen when adding an item
+    return TextFieldTapRegion(
+      child: ListTile(
+        leading: Icon(Icons.add),
+        title: Padding(
+          padding: EdgeInsetsDirectional.only(start: 8),
+          child: Text(
+            localizations.button_new_entry,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
+        onTap: onTap,
+        visualDensity: VisualDensity.compact,
+        contentPadding: EdgeInsetsDirectional.only(start: 24, end: 16),
       ),
-      onTap: onTap,
-      visualDensity: VisualDensity.compact,
-      contentPadding: EdgeInsetsDirectional.only(start: 24, end: 16),
     );
   }
 }

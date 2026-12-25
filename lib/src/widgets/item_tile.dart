@@ -29,6 +29,7 @@ class ItemTile extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.onRemove,
+    this.onTapOutside,
   })  : assert(
           (enabled &&
                   onToggled != null &&
@@ -96,6 +97,9 @@ class ItemTile extends StatefulWidget {
 
   /// Called when the remove button is tapped.
   final void Function(Key)? onRemove;
+
+  /// Called when the user taps outside of the text fields and of the buttons that keep the focus.
+  final VoidCallback? onTapOutside;
 
   @override
   State<ItemTile> createState() => _ItemTileState();
@@ -200,11 +204,45 @@ class _ItemTileState extends State<ItemTile> {
     return height;
   }
 
+  /// The button at the end of the tile: the delete button when the tile has the focus, or else the drag handle.
+  ///
+  /// They have the same size, so that the text doesn't move when the tile gets or loses the focus.
+  Widget? trailingButton(int? dragHandleIndex) {
+    if (widget.enabled && hasFocus) {
+      // Keep the focus when the button is pressed, or else it would be replaced by the drag handle before its tap
+      return TextFieldTapRegion(
+        child: SizedBox.square(
+          dimension: _singleLineHeight,
+          child: IconButton(
+            icon: Icon(Icons.close),
+            onPressed: onRemove,
+          ),
+        ),
+      );
+    }
+
+    if (dragHandleIndex != null) {
+      return DelayedDragStartListener(
+        index: dragHandleIndex,
+        // Enlarge the touch area around the icon
+        child: Container(
+          width: _singleLineHeight,
+          height: _singleLineHeight,
+          color: Colors.transparent,
+          child: Icon(Icons.drag_indicator),
+        ),
+      );
+    }
+
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final (keyboardType, textInputAction) = keyboardOptions;
 
     final dragHandleIndex = widget.dragHandleIndex;
+    final onTapOutside = widget.onTapOutside;
     final bodyLarge = Theme.of(context).textTheme.bodyLarge;
     final subduedColor = bodyLarge?.color?.subdued;
     final bodyLargeLineThrough = bodyLarge?.copyWith(
@@ -217,6 +255,8 @@ class _ItemTileState extends State<ItemTile> {
     final lineHeight = textLineHeight(context, bodyLarge);
     final textPadding = max(0.0, (_singleLineHeight - lineHeight) / 2);
     final tilePadding = max(0.0, _minTextPadding - textPadding);
+
+    final trailing = trailingButton(dragHandleIndex);
 
     return Material(
       child: FocusScope(
@@ -234,11 +274,14 @@ class _ItemTileState extends State<ItemTile> {
               minVerticalPadding: tilePadding,
               leading: SizedBox(
                 height: _singleLineHeight,
-                child: Checkbox(
-                  value: toggled,
-                  visualDensity: VisualDensity.compact,
-                  onChanged:
-                      widget.enabled || widget.toggleable ? onToggled : null,
+                // Keep the focus when toggling an item
+                child: TextFieldTapRegion(
+                  child: Checkbox(
+                    value: toggled,
+                    visualDensity: VisualDensity.compact,
+                    onChanged:
+                        widget.enabled || widget.toggleable ? onToggled : null,
+                  ),
                 ),
               ),
               title: Padding(
@@ -272,36 +315,19 @@ class _ItemTileState extends State<ItemTile> {
                       ),
                       onChanged: onChanged,
                       onSubmitted: onSubmitted,
+                      onTapOutside:
+                          onTapOutside == null ? null : (_) => onTapOutside(),
                     );
                   },
                 ),
               ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (hasFocus && widget.enabled)
-                    IconButton(
-                      icon: Icon(Icons.close),
-                      onPressed: onRemove,
-                    ),
-                  if (dragHandleIndex != null)
-                    DelayedDragStartListener(
-                      index: dragHandleIndex,
-                      // Enlarge the touch area around the icon
-                      child: Container(
-                        color: Colors.transparent,
-                        padding: EdgeInsetsDirectional.only(
-                          start: 16,
-                          top: 12,
-                          bottom: 12,
-                        ),
-                        child: Icon(Icons.drag_indicator),
-                      ),
-                    ),
-                ],
-              ),
+              trailing: trailing,
               visualDensity: VisualDensity.compact,
-              contentPadding: EdgeInsetsDirectional.only(start: 16, end: 8),
+              contentPadding: EdgeInsetsDirectional.only(
+                start: 16,
+                // The button already has some space around its icon
+                end: trailing == null ? 8 : 0,
+              ),
             );
           },
         ),
