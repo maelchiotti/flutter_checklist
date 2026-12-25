@@ -301,7 +301,7 @@ class _ItemTileState extends State<ItemTile> {
                 ],
               ),
               visualDensity: VisualDensity.compact,
-              contentPadding: EdgeInsets.only(left: 16, right: 8),
+              contentPadding: EdgeInsetsDirectional.only(start: 16, end: 8),
             );
           },
         ),

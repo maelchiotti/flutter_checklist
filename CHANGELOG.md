@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Use the multiline keyboard when `keyboardType` is `TextInputType.text` and `textInputAction` is `TextInputAction.newline`.
 - Use `TextInputAction.done` when `textInputAction` is `TextInputAction.newline` and `keyboardType` is neither `TextInputType.text` nor `TextInputType.multiline`.
 
+### Fixed
+
+- Mirror the horizontal margins of the lines and of the new item button in right-to-left.
+
 ## 3.0.0 - 2026-12-24
 
 ### BREAKING CHANGES
