@@ -14,6 +14,7 @@ See the [installing instructions](https://pub.dev/packages/flutter_checklist/ins
 
 - Display a checklist
 - Toggle items and edit their text
+- Wrap the text of the items that are too long for a single line
 - Reorder items by dragging their handle
 - Add new items (either after the submitted one or at the end)
 - Remove items

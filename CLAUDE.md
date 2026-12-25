@@ -11,11 +11,12 @@ The Flutter version is pinned in `.fvmrc`. Locally, run Flutter and Dart through
 - Install: `flutter pub get` (and in `example`).
 - Format: `dart format <files>` (default width, 80).
 - Analyze: `dart analyze --fatal-infos`.
+- Test: `flutter test` (widget tests in `test`).
 - Localizations: `flutter gen-l10n` (config in `l10n.yaml`). The generated files of `lib/l10n/checklist_localizations` are committed: regenerate and commit them with each ARB change, never edit them by hand.
 - Example: `cd example && flutter run`.
 - Publish: `dart pub publish --dry-run` only; the maintainer publishes (`dart pub publish`).
 
-There are no tests. The `check` skill runs every check and the `release` skill prepares a version.
+The `check` skill runs every check and the `release` skill prepares a version.
 
 Running `flutter pub get` with a newer Flutter rewrites `example/pubspec.lock`: only commit it when the dependencies are meant to change.
 
@@ -23,8 +24,8 @@ Running `flutter pub get` with a newer Flutter rewrites `example/pubspec.lock`: 
 
 - `lib/checklist.dart` exports the public API: `Checklist`, `ChecklistLine` and `ChecklistLocalizations`.
 - `lib/src/widgets/checklist.dart`: the `Checklist` widget. It keeps a `UniqueKey` per line next to the values, renders them with Flutter's `ReorderableListView.builder` (the hidden field as `header`, the new item button as `footer`, each item dragged from its handle after a 250 ms press), and calls `onChanged` with the whole new list after each change (added, removed, toggled, edited, reordered).
-- `lib/src/widgets/item_tile.dart`: one line (checkbox, text field, drag handle, delete button). `delayed_drag_start_listener.dart`: starts the drag after the 250 ms press. `new_item_button.dart`: the button that adds a line. `keep_keyboard_on_screen.dart`: a hidden text field that keeps the keyboard open while a new line gets the focus.
-- `lib/src/utils`: `ChecklistLine` (`({String text, bool toggled})`), the global notifiers of the dragged and added keys, the subdued alpha, color extensions.
+- `lib/src/widgets/item_tile.dart`: one line (checkbox, text field that wraps, drag handle, delete button). `delayed_drag_start_listener.dart`: starts the drag after the 250 ms press. `new_item_button.dart`: the button that adds a line. `keep_keyboard_on_screen.dart`: a hidden text field that keeps the keyboard open while a new line gets the focus.
+- `lib/src/utils`: `ChecklistLine` (`({String text, bool toggled})`), `SubmitOnNewlineFormatter` (the text field is multiline to wrap, so the Enter key inserts a newline: it is removed and submits the item), the global notifiers of the dragged and added keys, the subdued alpha, color extensions.
 - `lib/l10n/translations`: `checklist_en.arb` (source) and `checklist_fr.arb`. Every new text goes in both, with an `@key` description. Users can pass their own `ChecklistLocalizations`; missing locales fall back to English.
 
 ## Code style
