@@ -11,12 +11,11 @@ The Flutter version is pinned in `.fvmrc`. Locally, run Flutter and Dart through
 - Install: `flutter pub get` (and in `example`).
 - Format: `dart format <files>` (default width, 80).
 - Analyze: `dart analyze --fatal-infos`.
-- Test: `flutter test` (widget tests in `test`).
 - Localizations: `flutter gen-l10n` (config in `l10n.yaml`). The generated files of `lib/l10n/checklist_localizations` are committed: regenerate and commit them with each ARB change, never edit them by hand.
 - Example: `cd example && flutter run`.
 - Publish: `dart pub publish --dry-run` only; the maintainer publishes (`dart pub publish`).
 
-The `check` skill runs every check and the `release` skill prepares a version.
+There are no tests: don't add any. The `check` skill runs every check and the `release` skill prepares a version.
 
 Running `flutter pub get` with a newer Flutter rewrites `example/pubspec.lock`: only commit it when the dependencies are meant to change.
 
