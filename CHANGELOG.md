@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 4.0.0 - 2026-12-25
+
+### BREAKING CHANGES
+
+- Wrap the text of the lines that are too long, instead of keeping it on a single line that scrolls horizontally. The Enter key still adds a new line to the checklist, and the newlines of a pasted text are still removed.
+
+### Changed
+
+- Align the checkbox, the delete button and the drag handle on the first line of the text.
+- Use the multiline keyboard when `keyboardType` is `TextInputType.text` and `textInputAction` is `TextInputAction.newline`.
+- Use `TextInputAction.done` when `textInputAction` is `TextInputAction.newline` and `keyboardType` is neither `TextInputType.text` nor `TextInputType.multiline`.
+
 ## 3.0.0 - 2026-12-24
 
 ### BREAKING CHANGES

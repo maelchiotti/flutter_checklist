@@ -24,6 +24,9 @@ class Checklist extends StatefulWidget {
   ///
   /// The lines are reordered by dragging their handle.
   ///
+  /// The text of a line wraps when it is too long, but never contains a newline: the Enter key adds a new line to the
+  /// checklist.
+  ///
   /// Set [checkedReadOnly] to make checked lines read only.
   ///
   /// Set [autofocusFirstLine] to automatically focus the first line
@@ -97,7 +100,8 @@ class Checklist extends StatefulWidget {
 
   /// The `TextInputAction` of the checklist items `TextField`.
   ///
-  /// Defaults to `TextInputAction.newline`.
+  /// Defaults to `TextInputAction.newline`, which adds a new item. As the text wraps, it needs the multiline keyboard:
+  /// `TextInputAction.done` is used instead if [keyboardType] is not `TextInputType.text` or `TextInputType.multiline`.
   final TextInputAction textInputAction;
 
   /// The `TextCapitalization` of the checklist items `TextField`.
