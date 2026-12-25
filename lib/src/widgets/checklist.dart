@@ -124,9 +124,19 @@ class Checklist extends StatefulWidget {
   State<Checklist> createState() => _ChecklistState();
 }
 
-class _ChecklistState extends State<Checklist> {
+class _ChecklistState extends State<Checklist> with WidgetsBindingObserver {
   late final List<Key> keys;
   late final List<ChecklistLine> values;
+
+  /// Focus node of the whole checklist, that never has the focus itself, to remove it from the items.
+  final checklistFocusNode = FocusNode(
+    debugLabel: 'Checklist',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  /// Whether the software keyboard is on screen.
+  bool isKeyboardVisible = false;
 
   /// Focus node of the placeholder `TextField` that keeps the keyboard on screen when adding a new item.
   final keepKeyboardFocusNode = FocusNode(
@@ -145,10 +155,25 @@ class _ChecklistState extends State<Checklist> {
 
     keys = List.generate(widget.lines.length, (_) => UniqueKey());
     values = List.from(widget.lines);
+
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    final wasKeyboardVisible = isKeyboardVisible;
+    isKeyboardVisible = View.of(context).viewInsets.bottom > 0;
+
+    // Closing the keyboard, for example with the back button, doesn't remove the focus by itself
+    if (wasKeyboardVisible && !isKeyboardVisible) {
+      checklistFocusNode.unfocus();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    checklistFocusNode.dispose();
     keepKeyboardFocusNode.dispose();
     draggedItemKeyNotifier.dispose();
     addedItemKeyNotifier.dispose();
@@ -160,7 +185,7 @@ class _ChecklistState extends State<Checklist> {
     // Remove the focus, and so the selection handles and toolbar of its text field, which are in the overlay below the
     // dragged item: the leader layer of the text field would be painted after its follower layers, which fails the
     // assertion "LeaderLayer anchor must come before FollowerLayer in paint order"
-    FocusManager.instance.primaryFocus?.unfocus();
+    checklistFocusNode.unfocus();
 
     final key = keys[index];
 
@@ -255,7 +280,7 @@ class _ChecklistState extends State<Checklist> {
       );
     }
 
-    return ReorderableListView.builder(
+    final list = ReorderableListView.builder(
       // The header and the footer only exist when the checklist is enabled, to edit it
       header: widget.enabled
           ? KeepKeyboardOnScreen(
@@ -290,6 +315,7 @@ class _ChecklistState extends State<Checklist> {
           onToggled: updateToggled,
           onSubmitted: widget.enabled ? addItem : null,
           onRemove: widget.enabled ? removeItem : null,
+          onTapOutside: widget.enabled ? checklistFocusNode.unfocus : null,
           localizations: localizations,
         );
       },
@@ -312,6 +338,11 @@ class _ChecklistState extends State<Checklist> {
       onReorderStart: onReorderStart,
       onReorderItem: onReorderItem,
       onReorderEnd: onReorderEnd,
+    );
+
+    return Focus.withExternalFocusNode(
+      focusNode: checklistFocusNode,
+      child: list,
     );
   }
 }

@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Align the checkbox, the delete button and the drag handle on the first line of the text.
+- Show the delete button of the focused line instead of its drag handle, so that its text doesn't move. The line cannot be dragged while it has the focus.
+- Remove the focus from the line when the keyboard is closed or when tapping outside of the lines.
 - Use the multiline keyboard when `keyboardType` is `TextInputType.text` and `textInputAction` is `TextInputAction.newline`.
 - Use `TextInputAction.done` when `textInputAction` is `TextInputAction.newline` and `keyboardType` is neither `TextInputType.text` nor `TextInputType.multiline`.
 
