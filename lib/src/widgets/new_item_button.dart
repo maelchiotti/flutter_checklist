@@ -21,7 +21,7 @@ class NewItemButton extends StatelessWidget {
     return ListTile(
       leading: Icon(Icons.add),
       title: Padding(
-        padding: EdgeInsets.only(left: 8),
+        padding: EdgeInsetsDirectional.only(start: 8),
         child: Text(
           localizations.button_new_entry,
           maxLines: 1,
@@ -30,7 +30,7 @@ class NewItemButton extends StatelessWidget {
       ),
       onTap: onTap,
       visualDensity: VisualDensity.compact,
-      contentPadding: EdgeInsets.only(left: 24, right: 16),
+      contentPadding: EdgeInsetsDirectional.only(start: 24, end: 16),
     );
   }
 }
